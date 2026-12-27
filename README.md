@@ -1,3 +1,7 @@
+> **Ramo de propostas.** Aqui estão a placa em KiCad e as peças para impressão 3D (`Circuito/` e `Estrutura Física/`), propostas por Giordano Gatti. A placa
+> nunca foi fabricada, e os suportes impressos não foram usados nos instrumentos. A documentação do instrumento como ele é, com a placa de
+> ilha oficial, está no ramo [`main`](../../tree/main).
+
 # Agbau
 
 Instrumento eletrônico de percussão afro-brasileira desenvolvido pelo [BongarBit](https://www.instagram.com/bongarbit/).
