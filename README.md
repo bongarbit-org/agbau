@@ -94,6 +94,11 @@ potenciômetro de volume age no amplificador, e não na saída P10. A saída MID
 A cabaça é cortada ao meio, com a borda nivelada na lixa, e furada para os botões. O tampo é parafusado nos suportes de madeira.
 O passo a passo da construção ainda está por escrever.
 
+## Experimento guardado aqui
+
+A pasta [`Arduino/PaperPad`](Arduino/PaperPad) tem o código e os dados de um teste com um botão de papel condutivo, sensível à força do toque.
+Ele não está nos instrumentos, que usam botões de arcade.
+
 ## Propostas de fabricação digital
 
 O ramo [`propostas-de-fabricação-digital`](../../tree/propostas-de-fabrica%C3%A7%C3%A3o-digital) guarda a placa em KiCad e as peças
