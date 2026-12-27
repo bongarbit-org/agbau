@@ -1,95 +1,104 @@
 # Agbau
 
-Instrumento eletrônico de percussão afro-brasileira desenvolvido pelo [BongarBit](https://www.instagram.com/bongarbit/).
+Instrumento eletrônico de percussão do [Bongarbit](https://www.instagram.com/bongarbit/), feito com uma cabaça e 16 botões. Toca sem computador.
+
+![O Agbau, de frente e de trás](docs/fotos/agbau-frente-e-verso.jpg)
+*O Agbau de frente e o verso, com o tampo de compensado (fotos de Tarta de Melo, 09/11/2024)*
 
 [![Assista ao vídeo](https://img.youtube.com/vi/48ikO1KuL8A/0.jpg)](https://youtu.be/48ikO1KuL8A)
 
-*Ninho Brown, do Bongarbit, tocando o Agbau no Centro Cultural Grupo Bongar - Guitinho da Xambá em Olinda/PE*
-
----
+*Ninho Brown, do Bongarbit, tocando o Agbau no Centro de Arte e Cultura Grupo Bongar - Guitinho da Xambá, em Olinda/PE*
 
 ## Como funciona
 
-O Agbau é composto por 16 botões (organizados numa matriz 4x4) divididos em **8 botões de percussão** e **8 botões de baixo**. Um microcontrolador Arduino lê os botões e envia mensagens MIDI USB para um computador Bela, que reproduz os samples de áudio em tempo real com envelope ADSR.
+Os 8 botões de baixo ficam de um lado da cabaça e os 8 de percussão, do outro, como numa sanfona de oito baixos. Um Arduino
+lê os botões e manda MIDI por USB para uma placa Bela, que toca os samples. Um voice coil colado no tampo faz o próprio
+instrumento soar e vibrar.
 
 ```
-Botões (4×4)
-     │
-     ▼
-Arduino Pro Micro  ──── MIDI USB ────►  Bela (ARM)  ──►  Saída de Áudio
-(ATmega32u4)                            Engine C++
-     │
-Pedal de Looper
-     │
-LEDs de Status
+16 botões (matriz 4×4) + repetição + loop
+        │
+Arduino Pro Micro ── MIDI e energia por USB ──► Bela ──┬──► P10 (mesa ou caixa)
+                                                       └──► amplificador ──► voice coil no tampo
 ```
 
----
+O Agbau é uma evolução técnica do [Agbaixo](https://github.com/bongarbit-org/agbaixo): o mesmo teclado e o mesmo firmware, com
+a Bela no lugar do computador.
 
-## Estrutura do Repositório
+## Como tocar
 
-```
-agbau/
-├── Arduino/
-│   ├── agbau/
-│   │   └── agbau.ino          # Firmware principal do Arduino
-│   └── libraries/             # Bibliotecas necessárias (Keypad, MIDIUSB, Bounce2)
-│
-├── Bela/
-│   ├── agbau-sampler-poly/  # Variante polyfônica (principal)
-│   │   ├── render.cpp         # Loop de áudio e callbacks MIDI
-│   │   ├── Sampler.cpp/h      # Classe de reprodução de samples com ADSR
-│   │   ├── ADSR.cpp/h         # Envelope Attack-Decay-Sustain-Release
-│   │   ├── Ramp.cpp/h         # Rampa de interpolação suave
-│   │   └── samples/           # Arquivos de áudio .wav
-│   │
-│   └── agbau-sampler-midi-thru/  # Variante com MIDI passthrough
-│
-├── Circuito/
-│   ├── Agbaixo_PCB.kicad_pcb  # Layout da placa de circuito
-│   ├── Agbaixo_PCB.kicad_sch  # Esquemático elétrico
-│   └── Agbaixo_BOM.csv        # Lista de componentes (Bill of Materials)
-│
-└── Estrutura Física/
-    ├── PCB_Base/              # Base e pés para a PCB (.stl, .f3d)
-    └── Cover_Holders/         # Suportes e tampa do instrumento (.stl, .f3d)
-```
+- **Modo nota:** cada botão toca uma nota MIDI, no canal 9, enquanto está apertado. Os baixos são as notas 60 a 67, e a
+  percussão, de 68 a 75. A intensidade é fixa (velocity 100).
+- **Modo repetição:** dois toques no botão de repetição marcam o andamento. O botão de percussão apertado passa a se repetir, e
+  o último botão de baixo escolhe a divisão do compasso: 2, 3, 4, 6, 8, 12, 16 ou 32. Segure o botão por mais de 1 segundo para voltar ao modo nota.
+- **Looper:** o 1º toque grava, o 2º para de gravar e toca, o 3º grava por cima, o 4º para de gravar por cima. Segurar por mais
+  de 1 segundo apaga. São até três camadas, de 64 mensagens cada.
 
----
+Aproximar e afastar o tampo da barriga abafa e solta a vibração, um gesto que vem do berimbau. Esse efeito só existe no som do
+próprio instrumento, não na saída P10.
 
-## Firmware do Arduino (`Arduino/agbau/agbau.ino`)
+### Comportamentos conhecidos
 
-O firmware roda no **Arduino Pro Micro (ATmega32u4)** e é responsável por:
+- **O bug que virou som.** Se o botão de repetição for apertado uma vez só, mais de um minuto depois do toque anterior, o
+  andamento calculado dá zero, e a nota é reenviada muitas vezes por segundo. A repetição vira altura, com um timbre próprio em cada
+  botão. Mantivemos esse erro de propósito.
+- **Gravação por cima.** A contagem de botões apertados pode ficar inconsistente entre as camadas, e uma nota pode ser cortada
+  logo depois de começar.
 
-### Leitura dos botões
-A matriz 4×4 é lida com a biblioteca `Keypad` com debounce integrado. Os 16 botões são divididos em:
-- **Botões 1–8**: baixos (notas MIDI 60–67)
-- **Botões 9–16**: percussão (notas MIDI 68–75)
+## Materiais
 
-### Modos de operação
+| Item | Quantidade | Observação |
+|---|---|---|
+| Cabaça cortada ao meio | 1 | 38 cm de altura por 24 cm de largura (medida provisória) |
+| Tampo de compensado | 1 | preso por suportes de madeira colados na cabaça |
+| Botão de arcade de 24 mm, padrão Sanwa | 8 | percussão |
+| Botão de arcade de 16 mm | 8 | baixos |
+| Botão com LED | 2 | repetição e loop |
+| Arduino Pro Micro (ATmega32U4, 5 V, 16 MHz) | 1 | |
+| Placa de ilha, diodos (16) e resistores de 220 Ω (4) | 1 | ver o layout abaixo |
+| Placa Bela | 1 | |
+| Módulo amplificador Adafruit MAX9744 e potenciômetro de volume | 1 | |
+| Voice coil | 1 | colado no tampo |
+| Conector P10 mono | 1 | |
+| Power bank com rabicho USB-C | 2 | um para a Bela, outro para o amplificador |
+| Alça | 1 | ideia de Ninho Brown |
 
-**Modo Nota** (padrão): cada botão disparado envia um `noteOn` e ao soltar envia `noteOff` via MIDI USB no canal 9.
+## Eletrônica
 
-**Modo Repeat (Tap Tempo)**: ativado ao pressionar o botão de modo. O último botão pressionado é repetido automaticamente no BPM calculado pelo intervalo entre dois toques. A divisão rítmica é determinada pelo último botão de baixo pressionado, podendo ser: `2, 3, 4, 6, 8, 12, 16` ou `32` por compasso. Um LED pisca no tempo do BPM.
+A placa oficial é a **placa de ilha**, soldada à mão. O layout abre no [DIY Layout Creator](https://github.com/bancika/diy-layout-creator):
+[arquivo .diy](Circuito/placa-de-ilha/agbau_v0_2.diy) · [PDF](Circuito/placa-de-ilha/agbau_v0_2.pdf)
 
-### Looper MIDI
-Controlado por um pedal físico:
+![Layout da placa de ilha](Circuito/placa-de-ilha/agbau_v0_2.png)
 
-| Ação do pedal | Resultado |
+| Pino do Pro Micro | Ligação |
 |---|---|
-| 1º toque | Inicia gravação |
-| 2º toque | Para gravação e inicia playback |
-| 3º toque | Inicia overdub (nova camada) |
-| 4º toque | Para overdub |
-| Segurar >1s | Apaga o loop |
+| D6 a D9 | linhas da matriz 4×4 |
+| D2 a D5 | colunas da matriz 4×4 |
+| D15 | botão de repetição, para o GND (pull-up interno) |
+| A1 | LED da repetição, com resistor de 220 Ω |
+| A2 | LED do loop, com resistor de 220 Ω |
+| A3 | botão ou pedal do loop, para o GND (pull-up interno) |
 
-- Suporta até **3 camadas de overdub**
-- Cada camada armazena até **64 mensagens MIDI** com timestamp
-- Um LED indica o status: aceso durante gravação, piscando durante playback
+![Circuito de controle](docs/desenhos/circuito-de-controle.png)
 
-> **Atenção:** o modo de overdub ainda apresenta bugs conhecidos. A contagem de botões pressionados pode ficar inconsistente entre camadas e o `noteOff` pode ser disparado imediatamente após o `noteOn` em alguns casos. Use o overdub com cautela.
+A Bela e o amplificador precisam de **power banks separados**. Com um só, o laço de terra (ground loop) dá muito ruído. O
+potenciômetro de volume age no amplificador, e não na saída P10. A saída MIDI DIN está na placa, mas nunca foi implementada.
 
----
+![Circuito de áudio](docs/desenhos/circuito-de-audio.png)
+
+## Estrutura
+
+![O Agbau aberto](docs/fotos/agbau-aberto.jpg)
+*O Agbau aberto: o voice coil, os suportes de madeira e a placa sobre a Bela (30/08/2024)*
+
+A cabaça é cortada ao meio, com a borda nivelada na lixa, e furada para os botões. O tampo é parafusado nos suportes de madeira.
+O passo a passo da construção ainda está por escrever.
+
+## Propostas de fabricação digital
+
+O ramo [`propostas-de-fabricação-digital`](../../tree/propostas-de-fabrica%C3%A7%C3%A3o-digital) guarda a placa em KiCad e as peças
+para impressão 3D, propostas por Giordano Gatti. Nenhuma das duas foi usada nos instrumentos: as placas são de ilha, feitas à mão,
+e os suportes são de madeira.
 
 ## Engine de Áudio Bela (`Bela/agbau-sampler-poly/`)
 
@@ -119,30 +128,16 @@ Percussões (1–8): ADSR(0.01s, 3.0s, 0.0, 3.0s) — ataque rápido, decay long
 Ganzás (3 e 7):   ADSR(0.01s, 0.0s, 1.0, 0.1s) — modo loop ativado
 ```
 
----
+## Como gravar o firmware no Arduino
 
-## Como instalar o firmware no Arduino
-
-1. Baixe e instale o **Arduino IDE 1.8.x** (versão legado) em [arduino.cc/en/software](https://www.arduino.cc/en/software)
-
-2. Copie todas as pastas de `Arduino/libraries/` para o diretório `libraries/` da instalação do Arduino
-
-3. Adicione o suporte à placa SparkFun: vá em `File > Preferences` e adicione a URL abaixo em *Additional Board Manager URLs*:
-   ```
-   https://raw.githubusercontent.com/sparkfun/Arduino_Boards/main/IDE_Board_Manager/package_sparkfun_index.json
-   ```
-
-4. Vá em `Tools > Board > Boards Manager`, busque por **SparkFun AVR Boards** e instale
-
-5. Selecione a placa: `Tools > Board > Arduino Pro Micro`
-
-6. Selecione o processador: `Tools > Processor > ATmega32U4 (5V, 16MHz)`
-
-7. Conecte o Arduino via USB, selecione a porta em `Tools > Port`
-
-8. Abra `Arduino/agbau/agbau.ino` e clique em **Upload**
-
----
+1. Instale o **Arduino IDE 1.8.x** (versão legado): <https://www.arduino.cc/en/software>.
+2. Copie as pastas de `Arduino/libraries/` para a pasta `libraries` do Arduino.
+3. Em `File > Preferences`, no campo *Additional Board Manager URLs*, ponha:
+   `https://raw.githubusercontent.com/sparkfun/Arduino_Boards/main/IDE_Board_Manager/package_sparkfun_index.json`
+4. Em `Tools > Board > Boards Manager`, instale **SparkFun AVR Boards**.
+5. Escolha a placa **Arduino Pro Micro** e o processador **ATmega32U4 (5V, 16MHz)**.
+6. Conecte o Arduino pela USB, escolha a porta em `Tools > Port` e abra `Arduino/agbau/agbau.ino`.
+7. Clique em **Upload**.
 
 ## Como instalar o projeto no Bela
 
@@ -173,25 +168,25 @@ const char* gMidiPort0 = "hw:1,0,0";
 
 Conecte o Arduino ao Bela via USB e clique em **Run** na interface web.
 
----
+## Quem fez
 
-## Estrutura física
-
-Os arquivos de impressão 3D estão em `Estrutura Física/` nos formatos `.stl` (pronto para fatiar) e `.f3d` (editável no Fusion 360):
-
-- **`PCB_Base/`**: base que acomoda a placa de circuito, com 4 pés (`pe1`–`pe4`)
-- **`Cover_Holders/`**: 6 peças que formam os suportes laterais e tampa do instrumento
-
-> **Em desenvolvimento:** as peças 3D ainda estão em fase de testes. No instrumento atual, tanto a base da placa de circuito quanto o suporte do tampo são feitos manualmente em madeira.
-
----
-
-## Dependências
-
-| Componente | Tecnologia |
+| O quê | Quem |
 |---|---|
-| Firmware | C++ / Arduino IDE 1.8.x |
-| Bibliotecas Arduino | Keypad, MIDIUSB, Bounce2 |
-| Engine de áudio | C++ / Bela SDK |
-| Esquemático | KiCad |
-| Modelagem 3D | Autodesk Fusion 360 |
+| Ideia, forma e nome | Ninho Brown Xambá, a partir de um desenho em dupla com Jota |
+| Alça | ideia de Ninho Brown Xambá |
+| Percussão (samples) | Miguel Mendes |
+| Baixos de berimbau | gravados em estúdio, em resposta a uma crítica de Thúlio Xambá ao som anterior |
+| Eletrônica e programação | João Tragtenberg |
+| Looper e duas réplicas, no IDMIL (Universidade McGill, 2024) | Giordano Gatti, com João Tragtenberg |
+
+![Beto Xambá toca o Agbau](docs/fotos/beto-xamba-toca-o-agbau.jpg)
+*Beto Xambá toca o Agbau na sambada de aniversário de Guitinho ([vídeo](https://youtu.be/DBf18HHdiLM), 26/04/2025)*
+
+![Memé testa a alça](docs/fotos/meme-testa-a-alca.jpg)
+*Memé testa a alça do Agbau (03/02/2025)*
+
+## Licença
+
+Licença própria do Bongarbit, em [LICENSE](LICENSE). O instrumento nasceu dos conhecimentos do Quilombo Urbano da Xambá.
+Quer usar ou se inspirar nele? Fale com a gente. Se ele te trouxer ganho financeiro, contribua com uma parte para o
+Centro de Arte e Cultura Grupo Bongar - Guitinho da Xambá, em Olinda/PE.
