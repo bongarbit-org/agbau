@@ -49,7 +49,7 @@ próprio instrumento, não na saída P10.
 
 | Item | Quantidade | Observação |
 |---|---|---|
-| Cabaça cortada ao meio | 1 | 38 cm de altura por 24 cm de largura (medida provisória) |
+| Cabaça cortada ao meio | 1 | 30 cm de altura, 22,3 cm de largura e 12,5 cm de profundidade |
 | Tampo de compensado | 1 | preso por suportes de madeira colados na cabaça |
 | Botão de arcade de 24 mm, padrão Sanwa | 8 | percussão |
 | Botão de arcade de 16 mm | 8 | baixos |
