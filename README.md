@@ -70,6 +70,9 @@ A placa oficial é a **placa de ilha**, soldada à mão. O layout abre no [DIY L
 
 ![Layout da placa de ilha](Circuito/placa-de-ilha/agbau_v0_2.png)
 
+![Placa de ilha do Agbau, frente e verso](docs/fotos/placa-de-ilha-frente-e-verso.jpg)
+*A placa de ilha soldada à mão: (a) a frente, com o Arduino Pro Micro e os conectores dos botões; (b) o verso, com as trilhas feitas de fio de cobre (fotos de João Tragtenberg, 26/03/2024)*
+
 | Pino do Pro Micro | Ligação |
 |---|---|
 | D6 a D9 | linhas da matriz 4×4 |
